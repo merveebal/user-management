@@ -1,0 +1,9 @@
+[
+  {
+    "id": 1,
+    "email": "merve@example.com",
+    "password": "$2b$10$CEt5YtjcYKyhCNqZtZJJYuxMxTx3HTmlrA95qGlFYmbnHDm1pZe6O",
+    "role": "user"
+  }
+]
+
