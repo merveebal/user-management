@@ -6,6 +6,7 @@ const jwt = require('jsonwebtoken');
 const connection = require('./db');
 const nodemailer = require('nodemailer');
 const crypto = require('crypto'); // Şifre sıfırlama kodu üretmek için
+const sendEmail = require('./sendEmail');
 
 const app = express();
 app.use(express.json());
@@ -88,7 +89,7 @@ app.post('/auth/register', async (req, res) => {
   }
 });
 
-// Giriş
+// Giriş - Mail doğrulamalı
 app.post('/auth/login', (req, res) => {
   const { email, password } = req.body;
 
@@ -109,16 +110,64 @@ app.post('/auth/login', (req, res) => {
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
-    console.log('Şifre karşılaştırma sonucu:', isMatch); 
     if (!isMatch) {
       return res.status(401).json({ message: 'Hatalı şifre.' });
     }
 
+    // 6 haneli doğrulama kodu üret
+    const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+    const expiryTime = new Date(Date.now() + 10 * 60 * 1000); // 10 dakika geçerli
+
+    // Kullanıcıya kodu kaydet
+    connection.query(
+      'UPDATE users SET login_code = ?, login_code_expiry = ? WHERE email = ?',
+      [verificationCode, expiryTime, email],
+      (err) => {
+        if (err) return res.status(500).json({ message: 'Kod kaydedilemedi.' });
+
+        // Mail gönder
+        sendEmail(
+          email,
+          'Giriş Doğrulama Kodu',
+          `Giriş yapmak için kodunuz: ${verificationCode}`
+        );
+
+        res.json({ message: 'Giriş kodu mailinize gönderildi. Kod ile giriş yapın.' });
+      }
+    );
+  });
+});
+
+// Giriş kodunu doğrulama
+app.post('/auth/verify-login', (req, res) => {
+  const { email, code } = req.body;
+
+  if (!email || !code) {
+    return res.status(400).json({ message: 'Email ve kod gereklidir.' });
+  }
+
+  connection.query('SELECT * FROM users WHERE email = ?', [email], (err, results) => {
+    if (err) return res.status(500).json({ message: 'Sunucu hatası.' });
+    if (results.length === 0) return res.status(404).json({ message: 'Kullanıcı bulunamadı.' });
+
+    const user = results[0];
+
+    if (user.login_code !== code) {
+      return res.status(400).json({ message: 'Geçersiz kod.' });
+    }
+
+    if (new Date(user.login_code_expiry) < new Date()) {
+      return res.status(400).json({ message: 'Kodun süresi dolmuş.' });
+    }
+
     const token = jwt.sign(
       { id: user.id, email: user.email, role: user.role },
-      JWT_SECRET,
+      process.env.JWT_SECRET,
       { expiresIn: '1h' }
     );
+
+    // Kod doğrulandıktan sonra temizle
+    connection.query('UPDATE users SET login_code = NULL, login_code_expiry = NULL WHERE email = ?', [email]);
 
     res.json({ message: 'Giriş başarılı!', token });
   });
