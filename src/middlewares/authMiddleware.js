@@ -1,25 +1,30 @@
+// src/middleware/authMiddleware.js
 import jwt from 'jsonwebtoken';
-import { db } from '../config/db.js';
+import { errorMessage } from '../utils/helpers.js';
 
-export const authenticate = async (req, res, next) => {
+const JWT_SECRET = process.env.JWT_SECRET;
+
+// Token doğrulama middleware
+export const authenticateToken = (req, res, next) => {
   const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
+  if (!authHeader) return res.status(401).json(errorMessage('Token bulunamadı.'));
 
-  if (!token) return res.status(401).json({ error: 'Access token missing' });
+  const token = authHeader.split(' ')[1];
+  if (!token) return res.status(401).json(errorMessage('Token bulunamadı.'));
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded; // id ve role bilgisi burada
+    const decoded = jwt.verify(token, JWT_SECRET);
+    req.user = decoded; // id ve role burada
     next();
   } catch (err) {
-    res.status(403).json({ error: 'Invalid or expired token' });
+    return res.status(403).json(errorMessage('Token geçersiz veya süresi dolmuş.'));
   }
 };
 
-// roles: ['admin', 'user']
-export const authorize = (roles = []) => (req, res, next) => {
+// Rol kontrolü middleware
+export const authorizeRoles = (roles = []) => (req, res, next) => {
   if (!roles.includes(req.user.role)) {
-    return res.status(403).json({ error: 'Forbidden: insufficient rights' });
+    return res.status(403).json(errorMessage('Yetkisiz erişim'));
   }
   next();
 };
