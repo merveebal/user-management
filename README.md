@@ -5,7 +5,7 @@ Bu proje, kullanıcıların kayıt olması, giriş yapması, bilgilerini güncel
 
 ---
 
-## ✅ Kullanılan Teknolojiler
+## Kullanılan Teknolojiler
 =======
 # Library App
 
@@ -60,7 +60,7 @@ npm run dev
 
 ---
 
-## 🚀 API Endpoints
+##  API Endpoints
 
 | Method | Endpoint       | Açıklama          |
 |--------|----------------|-----------------|
@@ -71,7 +71,7 @@ npm run dev
 
 ---
 
-## 📦 Örnek Kullanım
+## Örnek Kullanım
 
 ### POST `/api/books`
 
@@ -151,7 +151,7 @@ Response:
 
 ---
 
-## 🧩 Kullanılan Teknolojiler
+##  Kullanılan Teknolojiler
 >>>>>>> 5b3c6ad (ilk commit - Library App)
 
 - Node.js
@@ -177,7 +177,7 @@ Response:
 
 ---
 
-## 📚 Notlar
+##  Notlar
 
 - `express.json()` middleware, gelen JSON body'leri parse etmek için kullanılır.  
 - Zod ile request body doğrulaması yapılır; eksik veya hatalı veri gönderildiğinde kullanıcıya anlamlı bir hata mesajı döner.  
@@ -185,7 +185,7 @@ Response:
 
 ---
 
-## ✨ Geliştirme
+##  Geliştirme
 
 Projeyi geliştirmek veya yeni özellikler eklemek için:
 

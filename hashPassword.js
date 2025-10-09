@@ -1,7 +1,7 @@
 // hashPassword.js
 const bcrypt = require('bcrypt');
 
-const password = 'Password1'; // Buraya istediğin şifreyi yaz
+const password = 'Password1'; 
 
 bcrypt.hash(password, 10, (err, hash) => {
   if (err) {
